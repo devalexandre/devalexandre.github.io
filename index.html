@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexandre E. Souza · Go tools for AI agents</title>
+<meta name="description" content="Alexandre E. Souza builds Go tools for AI agents: Agno Go, deep-agent-go, gograph, and open-source Go libraries. Talks at Conf42, FyneConf, Golang SP and BrazilJS.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;750&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #00ADD8;
+    --accent-hover: #0091b5;
+    --bg: #FFFFFF;
+    --panel: #f6f7f9;
+    --border: #e5e7eb;
+    --text: #18181b;
+    --muted: #71717a;
+    --grid: rgba(0, 0, 0, 0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #111113;
+    --panel: #18181b;
+    --border: #3f3f46;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --grid: rgba(255, 255, 255, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 400;
+    color: var(--text);
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 270px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 290px 100%,
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--bg);
+    padding: 10px 12px 10px 20px; box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    position: sticky; top: 12px; z-index: 10;
+  }
+  .brand { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand span { color: var(--accent); }
+  nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  nav a { font-size: 14px; color: var(--muted); padding: 6px 10px; border-radius: 999px; }
+  nav a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 10px 20px rgba(0,173,216,.25); }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .icon-btn { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  svg.i { width: 16px; height: 16px; fill: currentColor; }
+
+  /* Hero */
+  .hero { text-align: center; margin: 96px auto 48px; max-width: 820px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .35em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 750; line-height: 1.05; letter-spacing: -0.03em; margin: 16px 0; }
+  .cursor { display: inline-block; width: .5em; height: .1em; background: var(--accent); margin-left: .1em; animation: blink 1.2s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .lead { font-size: 18px; line-height: 1.6; color: var(--muted); margin: 0 auto 28px; max-width: 640px; }
+  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* Sections */
+  section { margin-top: 88px; }
+  .section-head { text-align: center; margin-bottom: 28px; }
+  .section-head h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; margin: 10px 0 6px; }
+  .section-head p { color: var(--muted); margin: 0; font-size: 15px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
+  /* Cards, with the corner marks of the Agno Go site */
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+  }
+  .card::before, .card::after, .card > .c1, .card > .c2 {
+    content: ""; position: absolute; width: 16px; height: 16px; border-color: var(--accent);
+    border-style: solid; border-width: 0; opacity: 0; transition: opacity .15s;
+    pointer-events: none;
+  }
+  .card::before { left: -8px; top: -8px; border-left-width: 2px; border-top-width: 2px; }
+  .card::after { right: -8px; top: -8px; border-right-width: 2px; border-top-width: 2px; }
+  .card > .c1 { left: -8px; bottom: -8px; border-left-width: 2px; border-bottom-width: 2px; }
+  .card > .c2 { right: -8px; bottom: -8px; border-right-width: 2px; border-bottom-width: 2px; }
+  .card:hover::before, .card:hover::after, .card:hover > .c1, .card:hover > .c2 { opacity: 1; }
+  .card h3 { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; }
+  .tag.go { color: var(--accent); border-color: rgba(0,173,216,.4); }
+  .links { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .links a { color: var(--accent); }
+  .links a:hover { text-decoration: underline; }
+
+  /* Code block, colored like the Agno Go home */
+  .code {
+    background: #0a0a0b; color: #e4e4e7; border-radius: 16px; padding: 22px 24px; overflow-x: auto;
+    font: 13.5px/1.7 "JetBrains Mono", ui-monospace, monospace; margin: 0 auto; max-width: 760px; text-align: left;
+  }
+  .code .lang { color: var(--accent); font-size: 11px; letter-spacing: .1em; display: block; margin-bottom: 10px; }
+  .kw { color: #00ADD8; } .str { color: #a3e635; } .fn { color: #fbbf24; } .cmt { color: #71717a; } .typ { color: #c084fc; }
+
+  .stars { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .stars svg { width: 14px; height: 14px; fill: #f5b301; }
+  .card.mini { padding: 16px 20px; }
+  .card.mini h3 { font-size: 15px; }
+
+  /* Talks */
+  .talk { padding: 0; overflow: hidden; }
+  .talk .thumb { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 12px 12px 0 0; overflow: hidden; }
+  .talk .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+  .talk:hover .thumb img { transform: scale(1.03); }
+  .talk .play {
+    position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 999px;
+    background: rgba(0,173,216,.92); display: grid; place-items: center;
+  }
+  .talk .play svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+  .talk .body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .talk .event { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+  footer {
+    margin-top: 96px; padding-top: 28px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    color: var(--muted); font-size: 14px;
+  }
+  footer .social { display: flex; gap: 8px; }
+  footer .social a { color: var(--muted); padding: 6px; border-radius: 8px; }
+  footer .social a:hover { color: var(--text); }
+  footer svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+
+  @media (max-width: 640px) {
+    nav .hide-sm { display: none; }
+    .hero { margin-top: 64px; }
+  }
+</style>
+<script>
+  (function () {
+    var saved = localStorage.getItem("theme");
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="brand" href="#">Alexandre <span>E. Souza</span></a>
+    <nav>
+      <a class="hide-sm" href="#agno">Agno</a>
+      <a class="hide-sm" href="#agents">AI agents</a>
+      <a class="hide-sm" href="#libraries">Go libraries</a>
+      <a class="hide-sm" href="#apps">Apps</a>
+      <a class="hide-sm" href="#talks">Talks</a>
+      <button class="btn icon-btn" id="theme" aria-label="Switch between light and dark">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>
+      </button>
+      <a class="btn primary" href="https://github.com/devalexandre">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">Go · AI agents · Open source</div>
+    <h1>Go tools for<br>AI agents<span class="cursor"></span></h1>
+    <p class="lead">I'm Alexandre E. Souza, a Go developer from Brazil. I build the Go port of Agno, the agents that run on it, and the tools that help agents understand Go code. I also speak about Go at conferences.</p>
+    <div class="actions">
+      <a class="btn primary" href="#agno">See my tools</a>
+      <a class="btn" href="#talks">Watch my talks</a>
+    </div>
+  </div>
+
+  <pre class="code"><span class="lang">GO</span><span class="kw">import</span> <span class="str">"github.com/devalexandre/agno-golang/agno/team"</span>
+
+<span class="cmt">// Members that do not depend on each other work at the same time,</span>
+<span class="cmt">// each in its own goroutine, and the leader writes the answer.</span>
+desk := team.<span class="fn">NewTeam</span>(team.<span class="typ">TeamConfig</span>{
+    Mode:           team.CoordinateMode,
+    Members:        []*agent.<span class="typ">Agent</span>{historian, researcher, writer},
+    Async:          <span class="kw">true</span>,
+    MaxConcurrency: <span class="str">4</span>,
+})
+
+<span class="kw">for</span> ev, err := <span class="kw">range</span> desk.<span class="fn">Stream</span>(ctx, <span class="str">"Write about the history of Go"</span>) {
+    ...
+}</pre>
+
+  <section id="starred">
+    <div class="section-head">
+      <div class="eyebrow">Most starred</div>
+      <h2>Most starred on GitHub</h2>
+      <p>The repositories people star the most.</p>
+    </div>
+    <div class="grid" id="starred-grid">
+      <a class="card mini" href="https://github.com/devalexandre/microservice-style-guide"><i class="c1"></i><i class="c2"></i>
+        <h3>Microservice Style Guide<span class="stars" data-repo="microservice-style-guide"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>133</b></span></h3>
+      </a>
+      <a class="card mini" href="https://github.com/devalexandre/gofn"><i class="c1"></i><i class="c2"></i>
+        <h3>gofn<span class="stars" data-repo="gofn"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>42</b></span></h3>
+      </a>
+      <a class="card mini" href="https://github.com/devalexandre/agno-golang"><i class="c1"></i><i class="c2"></i>
+        <h3>Agno Go<span class="stars" data-repo="agno-golang"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>29</b></span></h3>
+      </a>
+      <a class="card mini" href="https://github.com/devalexandre/AgnoLab"><i class="c1"></i><i class="c2"></i>
+        <h3>AgnoLab<span class="stars" data-repo="AgnoLab"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>23</b></span></h3>
+      </a>
+      <a class="card mini" href="https://github.com/devalexandre/golang-ddd-template"><i class="c1"></i><i class="c2"></i>
+        <h3>golang-ddd-template<span class="stars" data-repo="golang-ddd-template"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>22</b></span></h3>
+      </a>
+      <a class="card mini" href="https://github.com/devalexandre/pipe"><i class="c1"></i><i class="c2"></i>
+        <h3>pipe<span class="stars" data-repo="pipe"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>18</b></span></h3>
+      </a>
+    </div>
+  </section>
+
+  <section id="agno">
+    <div class="section-head">
+      <div class="eyebrow">Agno</div>
+      <h2>Everything Agno</h2>
+      <p>The Go port of Agno, the agents and tools built on it, and the Agno projects around it.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Agno Go<span class="stars" data-repo="agno-golang"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>29</b></span></h3>
+        <p>A Go port of the Agno agent framework: agents, teams, workflows, memory, knowledge and guardrails. Teams and tools run on goroutines, with streaming, rate limits and typed output.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">AGENTS</span><span class="tag">MCP</span></div>
+        <div class="links"><a href="https://devalexandre.github.io/agno-golang-docs/">Docs</a><a href="https://github.com/devalexandre/agno-golang">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>deep-agent-go<span class="stars" data-repo="deep-agent-go"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>1</b></span></h3>
+        <p>A deep-agent engine and Go SDK for coding agents. It plans, edits with code tools that stay in the workspace, indexes the repository, compacts context and keeps a brain across runs. Built on Agno Go.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">CODING AGENTS</span></div>
+        <div class="links"><a href="https://devalexandre.github.io/deep-agent-go/">Docs</a><a href="https://github.com/devalexandre/deep-agent-go">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>AgnoLab<span class="stars" data-repo="AgnoLab"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>23</b></span></h3>
+        <p>A visual builder for Agno workflows: a low-code canvas with input, agent, team, tool, condition and output nodes, a code preview, and executable Python generation.</p>
+        <div class="tags"><span class="tag">TYPESCRIPT</span><span class="tag">LOW-CODE</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/AgnoLab">GitHub</a><a href="https://www.youtube.com/watch?v=fQjQHiIHMsM">Demo</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Agno Deep Agents<span class="stars" data-repo="Agno-Deep-Agents"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>3</b></span></h3>
+        <p>A deep-agent harness built with Agno primitives in Python, with a CLI and a Python API for long-running work: planning, subagents and a workspace.</p>
+        <div class="tags"><span class="tag">PYTHON</span><span class="tag">AGNO</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/Agno-Deep-Agents">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Agno Theme Pack<span class="stars" data-repo="agno-theme"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>3</b></span></h3>
+        <p>Editor, shell and terminal themes inspired by the Agno palette, including a VS Code extension and a Zed theme.</p>
+        <div class="tags"><span class="tag">THEMES</span><span class="tag">VS CODE</span><span class="tag">ZED</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/agno-theme">GitHub</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents">
+    <div class="section-head">
+      <div class="eyebrow">AI agents</div>
+      <h2>Tools for AI agents and LLMs</h2>
+      <p>A map of your code for agents, clients for LLM platforms, and a guide to prompts.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>gograph<span class="stars" data-repo="gograph"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>0</b></span></h3>
+        <p>Indexes the call graph of a Go project into SQLite, so agents can ask who calls what instead of reading every file. Comes with a watcher, a web viewer and an MCP server.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">MCP</span><span class="tag">CALL GRAPH</span></div>
+        <div class="links"><a href="https://devalexandre.github.io/gograph/">Docs</a><a href="https://github.com/devalexandre/gograph">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>langsmithgo<span class="stars" data-repo="langsmithgo"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>16</b></span></h3>
+        <p>A Go client for the LangSmith API, to trace and monitor LLM applications written in Go.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">OBSERVABILITY</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/langsmithgo">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>langflowgo<span class="stars" data-repo="langflowgo"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>6</b></span></h3>
+        <p>A Go client for the Langflow API: run flows with custom inputs, stream the results, and read the outputs.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">LLM</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/langflowgo">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>The Complete Guide to Prompt Engineering<span class="stars" data-repo="prompt-engineering-book"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>4</b></span></h3>
+        <p>A practical guide to prompt engineering across AI models, from basic techniques to advanced strategies.</p>
+        <div class="tags"><span class="tag">BOOK</span><span class="tag">PROMPTS</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/prompt-engineering-book">GitHub</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="libraries">
+    <div class="section-head">
+      <div class="eyebrow">Go libraries</div>
+      <h2>Libraries, templates and guides</h2>
+      <p>Packages for everyday Go code, and guides to structure it.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>gofn<span class="stars" data-repo="gofn"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>42</b></span></h3>
+        <p>Functional helpers for Go, such as filter and map over arrays.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">FUNCTIONAL</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/gofn">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>pipe<span class="stars" data-repo="pipe"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>18</b></span></h3>
+        <p>Unix-like pipelines in Go: chain functions so the output of one is the input of the next, with errors that stop the pipeline.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">COMPOSITION</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/pipe">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>traceerr<span class="stars" data-repo="traceerr"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>1</b></span></h3>
+        <p>Errors with stack traces and the last log lines that led to them, plus a debug mode that prints logs as they happen.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">ERRORS</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/traceerr">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>golang-ddd-template<span class="stars" data-repo="golang-ddd-template"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>22</b></span></h3>
+        <p>A project template that follows Domain-Driven Design, with Docker and Compose ready to run.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">DDD</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/golang-ddd-template">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>forge<span class="stars" data-repo="forge"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>1</b></span></h3>
+        <p>A CLI that creates Go microservices from templates.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">CLI</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/forge">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Microservice Style Guide<span class="stars" data-repo="microservice-style-guide"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>133</b></span></h3>
+        <p>Practices and standards for a decoupled, scalable microservice architecture: what not to do, HTTP versus brokers, and more.</p>
+        <div class="tags"><span class="tag">GUIDE</span><span class="tag">MICROSERVICES</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/microservice-style-guide">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Go Code Quality Style Guide<span class="stars" data-repo="GoLang-Code-Quality-Style-Guide"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>6</b></span></h3>
+        <p>How to keep a Go project easy to understand, starting with a clear architecture.</p>
+        <div class="tags"><span class="tag">GUIDE</span><span class="tag go">GO</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/GoLang-Code-Quality-Style-Guide">GitHub</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="section-head">
+      <div class="eyebrow">Desktop apps</div>
+      <h2>Apps</h2>
+      <p>Desktop tools built with Go.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Broker UI<span class="stars" data-repo="broker-ui"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>4</b></span></h3>
+        <p>One desktop client for many message brokers, including NATS, RabbitMQ and Google Cloud, built with Go and Fyne on a pluggable provider architecture.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">FYNE</span><span class="tag">MESSAGING</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/broker-ui">GitHub</a></div>
+      </div>
+      <div class="card"><i class="c1"></i><i class="c2"></i>
+        <h3>Llamafile UI<span class="stars" data-repo="llamafile-ui"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg><b>0</b></span></h3>
+        <p>A desktop interface for Mozilla AI's llamafile: chat, images, voice and documents with models that run on your own computer, and a view of which models run best on it.</p>
+        <div class="tags"><span class="tag go">GO</span><span class="tag">LOCAL AI</span></div>
+        <div class="links"><a href="https://github.com/devalexandre/llamafile-ui">GitHub</a><a href="https://github.com/devalexandre/llamafile-ui/releases/latest">Download</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="talks">
+    <div class="section-head">
+      <div class="eyebrow">Talks</div>
+      <h2>Conference talks</h2>
+      <p>Go, AI agents, desktop apps and microservices.</p>
+    </div>
+    <div class="grid">
+      <a class="card talk" href="https://www.youtube.com/watch?v=5IRVAi2GHyE"><i class="c1"></i><i class="c2"></i>
+        <div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/5IRVAi2GHyE/hqdefault.jpg" alt="Agno Go: Criando Agentes"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="body"><span class="event">Golang SP</span><h3>Agno Go: Criando Agentes</h3><p>In Portuguese.</p></div>
+      </a>
+      <a class="card talk" href="https://www.youtube.com/watch?v=mMg1gmmIYLQ"><i class="c1"></i><i class="c2"></i>
+        <div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/mMg1gmmIYLQ/hqdefault.jpg" alt="Langchain with Golang"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="body"><span class="event">Conf42 Golang 2024</span><h3>Langchain with Golang</h3><p>In English.</p></div>
+      </a>
+      <a class="card talk" href="https://www.youtube.com/watch?v=qjsb8wO0p-8"><i class="c1"></i><i class="c2"></i>
+        <div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/qjsb8wO0p-8/hqdefault.jpg" alt="NATS UI With Fyne"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="body"><span class="event">FyneConf 2025</span><h3>NATS UI With Fyne</h3><p>In English.</p></div>
+      </a>
+      <a class="card talk" href="https://www.youtube.com/watch?v=c-8wkjIeots"><i class="c1"></i><i class="c2"></i>
+        <div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/c-8wkjIeots/hqdefault.jpg" alt="Microservices New Word"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="body"><span class="event">BrazilJS Conf 2021</span><h3>Microservices New Word</h3><p>In Portuguese.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© Alexandre E. Souza</span>
+    <div class="social">
+      <a href="https://github.com/devalexandre" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
+      <a href="https://medium.com/@AlexandreESouza" aria-label="Medium"><svg viewBox="0 0 24 24"><path d="M13.5 12a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 0 1 13.5 0Zm7.4 0c0 3.5-1.5 6.4-3.4 6.4s-3.4-2.9-3.4-6.4 1.5-6.4 3.4-6.4 3.4 2.9 3.4 6.4ZM24 12c0 3.2-.5 5.7-1.2 5.7s-1.2-2.5-1.2-5.7.5-5.7 1.2-5.7S24 8.8 24 12Z"/></svg></a>
+      <a href="https://x.com/DevEvantelista" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11h-6.8l-5.3-6.9-6.1 6.9H1.3l7.9-9L.8 2.3h7l4.8 6.3 5.6-6.3Zm-1.2 17.4h1.9L7.1 4.2H5.1l11.9 15.5Z"/></svg></a>
+    </div>
+  </footer>
+</div>
+<script>
+  // Star counts come from GitHub when the page opens; the numbers in the
+  // page are the fallback.
+  fetch("https://api.github.com/search/repositories?q=user:devalexandre+fork:false&sort=stars&order=desc&per_page=100")
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (data) {
+      var count = {};
+      data.items.forEach(function (repo) { count[repo.name] = repo.stargazers_count; });
+      document.querySelectorAll(".stars[data-repo]").forEach(function (el) {
+        var n = count[el.dataset.repo];
+        if (n !== undefined) el.querySelector("b").textContent = n;
+      });
+    })
+    .catch(function () {});
+
+  document.getElementById("theme").addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+  });
+</script>
+</body>
+</html>

@@ -144,7 +144,10 @@
 
   /* Books */
   .book { flex-direction: row; gap: 16px; }
-  .book .cover { width: 96px; flex: none; aspect-ratio: 2 / 3; border-radius: 6px; object-fit: cover; background: var(--border); }
+  .book .cover { width: 96px; flex: none; align-self: flex-start; height: auto; border-radius: 6px; object-fit: contain; background: var(--border); }
+  .book.mine .cover { width: 120px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .book.mine .info { gap: 8px; }
+  .book.mine .links { margin-top: auto; }
   .book .info { display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .book .meta { font-size: 12px; color: var(--muted); }
   .rating { display: inline-flex; gap: 2px; }
@@ -177,7 +180,8 @@
       <a class="hide-sm" href="#libraries">Go libraries</a>
       <a class="hide-sm" href="#apps">Apps</a>
       <a class="hide-sm" href="#talks">Talks</a>
-      <a class="hide-sm" href="#books">Books</a>
+      <a class="hide-sm" href="#my-books">My books</a>
+      <a class="hide-sm" href="#books">Reviews</a>
       <button class="btn icon-btn" id="theme" aria-label="Switch between light and dark">
         <svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>
       </button>
@@ -415,43 +419,53 @@ desk := team.<span class="fn">NewTeam</span>(team.<span class="typ">TeamConfig</
     </div>
   </section>
 
-  <section id="books">
+  <section id="my-books">
     <div class="section-head">
-      <div class="eyebrow">Leia também</div>
-      <h2>Read also</h2>
-      <p>Books I have written, and books I have read with my rating and review.</p>
+      <div class="eyebrow">Meus livros</div>
+      <h2>My books</h2>
+      <p>Books I wrote about building AI agents with Agno.</p>
     </div>
     <div class="grid">
-      <article class="card book"><i class="c1"></i><i class="c2"></i>
+      <article class="card book mine"><i class="c1"></i><i class="c2"></i>
         <img class="cover" loading="lazy" src="books/agno-unleashed-en.jpg" alt="AGNO Unleashed: Multi-Domain Multi-Agent Systems">
         <div class="info">
           <h3>AGNO Unleashed: Multi-Domain Multi-Agent Systems</h3>
           <span class="meta">Alexandre E. Souza · 2025 · English</span>
           <p>Design, build, and deploy production-ready multi-agent systems with modern LLMs.</p>
-          <div class="tags"><span class="tag go">MY BOOK</span><span class="tag">AGNO</span></div>
-          <div class="links"><a href="https://www.amazon.com/dp/B0G6TN4QD9">Amazon</a></div>
+          <div class="tags"><span class="tag go">AGNO</span><span class="tag">EN</span></div>
+          <div class="links"><a href="https://www.amazon.com/dp/B0G6TN4QD9">Buy on Amazon</a></div>
         </div>
       </article>
-      <article class="card book"><i class="c1"></i><i class="c2"></i>
+      <article class="card book mine"><i class="c1"></i><i class="c2"></i>
         <img class="cover" loading="lazy" src="books/agno-unleashed-pt.jpg" alt="AGNO Unleashed: Sistemas Multiagentes Multidomínio">
         <div class="info">
           <h3>AGNO Unleashed: Sistemas Multiagentes Multidomínio</h3>
           <span class="meta">Alexandre E. Souza · Portuguese</span>
           <p>Projete, construa e implemente sistemas multiagentes prontos para produção com LLMs modernos.</p>
-          <div class="tags"><span class="tag go">MY BOOK</span><span class="tag">AGNO</span></div>
-          <div class="links"><a href="https://www.amazon.com.br/dp/B0GC9PNKFJ">Amazon</a></div>
+          <div class="tags"><span class="tag go">AGNO</span><span class="tag">PT-BR</span></div>
+          <div class="links"><a href="https://www.amazon.com.br/dp/B0GC9PNKFJ">Buy on Amazon</a></div>
         </div>
       </article>
-      <article class="card book"><i class="c1"></i><i class="c2"></i>
+      <article class="card book mine"><i class="c1"></i><i class="c2"></i>
         <img class="cover" loading="lazy" src="books/ensine-seu-agente.jpg" alt="Ensine Seu Agente: Dominando Skills no Agno">
         <div class="info">
           <h3>Ensine Seu Agente: Dominando Skills no Agno</h3>
           <span class="meta">Alexandre E. Souza · Portuguese</span>
           <p>Ensine, desenvolva e otimize habilidades inteligentes com Agno.</p>
-          <div class="tags"><span class="tag go">MY BOOK</span><span class="tag">AGNO</span></div>
-          <div class="links"><a href="https://www.amazon.com.br/dp/B0GRPQJST9">Amazon</a></div>
+          <div class="tags"><span class="tag go">AGNO</span><span class="tag">PT-BR</span></div>
+          <div class="links"><a href="https://www.amazon.com.br/dp/B0GRPQJST9">Buy on Amazon</a></div>
         </div>
       </article>
+    </div>
+  </section>
+
+  <section id="books">
+    <div class="section-head">
+      <div class="eyebrow">Leia também</div>
+      <h2>Read also</h2>
+      <p>Books I have read, with my rating and review.</p>
+    </div>
+    <div class="grid">
       <!-- To add a book, copy this card above the invite card:
       <article class="card book"><i class="c1"></i><i class="c2"></i>
         <img class="cover" loading="lazy" src="books/COVER.jpg" alt="Book title">
